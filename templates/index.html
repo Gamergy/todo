@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uzdevumu Saraksts</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-check-square"></i> Uzdevumu Saraksts</h1>
+            <p class="subtitle">Pārvaldi savus uzdevumus efektīvi</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-card">
+                <span class="stat-number">{{ total }}</span>
+                <span class="stat-label">Kopā</span>
+            </div>
+            <div class="stat-card active">
+                <span class="stat-number">{{ active }}</span>
+                <span class="stat-label">Aktīvi</span>
+            </div>
+            <div class="stat-card done">
+                <span class="stat-number">{{ completed }}</span>
+                <span class="stat-label">Izpildīti</span>
+            </div>
+        </div>
+
+        <div class="add-form">
+            <h2><i class="fas fa-plus-circle"></i> Pievienot uzdevumu</h2>
+            <form action="/add" method="POST">
+                <div class="form-row">
+                    <input
+                        type="text"
+                        name="title"
+                        placeholder="Uzdevuma nosaukums..."
+                        required
+                        class="input-title"
+                        maxlength="200"
+                    >
+                    <select name="priority" class="input-priority">
+                        <option value="low">🟢 Zema</option>
+                        <option value="medium" selected>🟡 Vidēja</option>
+                        <option value="high">🔴 Augsta</option>
+                    </select>
+                    <button type="submit" class="btn btn-add">
+                        <i class="fas fa-plus"></i> Pievienot
+                    </button>
+                </div>
+                <textarea
+                    name="description"
+                    placeholder="Apraksts (neobligāts)..."
+                    class="input-desc"
+                    rows="2"
+                    maxlength="500"
+                ></textarea>
+            </form>
+        </div>
+
+        <div class="filters">
+            <a href="/?filter=all" class="filter-btn {% if filter_status == 'all' %}active{% endif %}">
+                <i class="fas fa-list"></i> Visi
+            </a>
+            <a href="/?filter=active" class="filter-btn {% if filter_status == 'active' %}active{% endif %}">
+                <i class="fas fa-clock"></i> Aktīvie
+            </a>
+            <a href="/?filter=completed" class="filter-btn {% if filter_status == 'completed' %}active{% endif %}">
+                <i class="fas fa-check"></i> Izpildītie
+            </a>
+            {% if completed > 0 %}
+            <form action="/clear_completed" method="POST" style="display:inline;">
+                <button type="submit" class="filter-btn danger" onclick="return confirm('Dzēst visus izpildītos?')">
+                    <i class="fas fa-trash"></i> Tīrīt izpildītos
+                </button>
+            </form>
+            {% endif %}
+        </div>
+
+        <div class="task-list">
+            {% if tasks %}
+                {% for task in tasks %}
+                <div class="task-card priority-{{ task.priority }} {% if task.completed %}completed{% endif %}">
+                    <div class="task-left">
+                        <form action="/toggle/{{ task.id }}" method="POST" style="display:inline;">
+                            <button type="submit" class="toggle-btn {% if task.completed %}checked{% endif %}">
+                                <i class="fas {% if task.completed %}fa-check-circle{% else %}fa-circle{% endif %}"></i>
+                            </button>
+                        </form>
+                    </div>
+                    <div class="task-content">
+                        <div class="task-title">{{ task.title }}</div>
+                        {% if task.description %}
+                        <div class="task-desc">{{ task.description }}</div>
+                        {% endif %}
+                        <div class="task-meta">
+                            <span class="priority-badge priority-{{ task.priority }}">
+                                {% if task.priority == 'high' %}🔴 Augsta
+                                {% elif task.priority == 'medium' %}🟡 Vidēja
+                                {% else %}🟢 Zema{% endif %}
+                            </span>
+                            <span class="task-date"><i class="fas fa-calendar"></i> {{ task.created_at }}</span>
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        <a href="/edit/{{ task.id }}" class="btn-icon edit" title="Rediģēt">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <form action="/delete/{{ task.id }}" method="POST" style="display:inline;">
+                            <button type="submit" class="btn-icon delete" title="Dzēst"
+                                onclick="return confirm('Dzēst šo uzdevumu?')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <p>Nav uzdevumu. Pievienojiet pirmo!</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <footer class="footer">
+            <p>Uzdevumu Saraksts &copy; 2025 | Izstrādāts ar Python Flask</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

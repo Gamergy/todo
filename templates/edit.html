@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rediģēt uzdevumu</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-edit"></i> Rediģēt uzdevumu</h1>
+        </header>
+
+        <div class="add-form">
+            <form action="/edit/{{ task.id }}" method="POST">
+                <div class="form-group">
+                    <label for="title">Nosaukums:</label>
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        value="{{ task.title }}"
+                        required
+                        class="input-title"
+                        maxlength="200"
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="description">Apraksts:</label>
+                    <textarea
+                        id="description"
+                        name="description"
+                        class="input-desc"
+                        rows="3"
+                        maxlength="500"
+                    >{{ task.description }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="priority">Prioritāte:</label>
+                    <select id="priority" name="priority" class="input-priority">
+                        <option value="low" {% if task.priority == 'low' %}selected{% endif %}>🟢 Zema</option>
+                        <option value="medium" {% if task.priority == 'medium' %}selected{% endif %}>🟡 Vidēja</option>
+                        <option value="high" {% if task.priority == 'high' %}selected{% endif %}>🔴 Augsta</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <button type="submit" class="btn btn-add">
+                        <i class="fas fa-save"></i> Saglabāt
+                    </button>
+                    <a href="/" class="btn btn-cancel">
+                        <i class="fas fa-times"></i> Atcelt
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
